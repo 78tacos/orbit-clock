@@ -60,6 +60,34 @@ test("index.html is a self-contained orbital clock without CDN assets", () => {
   assert.doesNotMatch(html, /googleapis|cloudflare|unpkg|jsdelivr|fontawesome/i);
 });
 
+test("orbital sweep conic-gradients start at 12 o'clock matching planet rotors", () => {
+  const html = readFileSync(join(root, "index.html"), "utf8");
+
+  for (const orbit of ["hours", "minutes", "seconds"]) {
+    const ruleRe = new RegExp(
+      `\\.orbit-${orbit}\\s+\\.ring\\s*\\{([^}]*)\\}`,
+      "s"
+    );
+    const match = html.match(ruleRe);
+    assert.ok(match, `expected CSS rule for .orbit-${orbit} .ring`);
+    const body = match[1];
+    assert.match(body, /conic-gradient\(/, `expected conic-gradient on .orbit-${orbit} .ring`);
+    assert.doesNotMatch(
+      body,
+      /from\s+-90deg\b/,
+      `.orbit-${orbit} .ring should not offset conic-gradient by -90deg`
+    );
+    const fromMatch = body.match(/conic-gradient\(\s*from\s+([^,]+),/);
+    if (fromMatch) {
+      assert.equal(
+        fromMatch[1].trim(),
+        "0deg",
+        `.orbit-${orbit} .ring conic-gradient should start at 0deg (12 o'clock)`
+      );
+    }
+  }
+});
+
 test("license and readme are portfolio-ready", () => {
   const license = readFileSync(join(root, "LICENSE"), "utf8");
   const readme = readFileSync(join(root, "README.md"), "utf8");
